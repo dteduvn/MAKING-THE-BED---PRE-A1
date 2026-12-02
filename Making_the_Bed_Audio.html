@@ -1,3 +1,7 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Making the Bed Audio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
@@ -69,6 +73,25 @@ section.act{margin-top:18px}
 .scene .ln .tx{font-size:clamp(20px,3.6vw,28px)}
 @media (max-width:520px){.storyctl{position:static}header.top{flex-wrap:nowrap;gap:10px}header.top img{width:56px;height:56px}header.top p{font-size:14px}.snum{top:16px;left:16px;width:34px;height:34px;font-size:17px}.comic{grid-template-columns:1fr 1fr 1fr}.vc img{height:90px}.player .pp{width:50px;height:50px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Phần 6 · Nói theo: model clip → child's recording → compare */
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.modes button{font:700 15px var(--font);border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px}
+.modes button[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.modehint{color:var(--muted);font-size:14px;margin:0 0 6px;max-width:65ch}
+.grp{margin:20px 0 8px;font-size:20px}
+.sh{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.sh.has{border-color:var(--green)}
+.sht{font-size:19px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.shb{display:flex;gap:8px;flex-wrap:wrap}
+.shb button{font:700 15px var(--font);border:2px solid var(--green);background:var(--card);color:var(--green);border-radius:12px;padding:8px 12px;cursor:pointer;min-height:44px}
+.shb button:disabled{opacity:.4;cursor:default}
+.shb .rec{background:var(--berry);border-color:var(--berry);color:#fff}
+.shb .rec.live{animation:recpulse 1s infinite}
+@keyframes recpulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.shb .rec.live{animation:none;outline:3px solid var(--berry);outline-offset:2px}}
+.msg{color:var(--berry);font-size:14px;margin:8px 0 0}
+.privacy{color:var(--muted);font-size:14px;margin:14px 0 0;max-width:65ch}
 </style>
 
 <div class="wrap">
@@ -93,7 +116,8 @@ const ACTS = [
   {id:"story", n:"2 · Đọc hội thoại", h:"Phần 2 · Đọc hội thoại", how:"Xem tranh và đọc theo cả câu chuyện, từ lúc Mẹ gọi con dậy đến khi dọn giường xong. Bấm “Đọc cả truyện” để nghe liền mạch, hoặc chạm vào từng câu để nghe riêng."},
   {id:"dialogue", n:"3 · Phân vai", h:"Phần 3 · Phân vai", how:"Đọc xong truyện rồi mới phân vai. Nghe cả đoạn trước, sau đó chọn một bản khuyết để tự nói vai còn lại vào khoảng trống."},
   {id:"seq", n:"4 · Thứ tự", h:"Phần 4 · Xếp thứ tự", how:"Nghe 4 bước theo đúng thứ tự để xếp tranh. Trò Yes or No: nghe rồi hô “Yes!” hoặc “No!” trước khi đáp án vang lên."},
-  {id:"home", n:"5 · Ở nhà", h:"Phần 5 · Luyện ở nhà", how:"Mở mỗi sáng khi con dọn giường. Con làm theo từng bước, nói “I can make my bed!” rồi dán sticker."}
+  {id:"home", n:"5 · Ở nhà", h:"Phần 5 · Luyện ở nhà", how:"Mở mỗi sáng khi con dọn giường. Con làm theo từng bước, nói “I can make my bed!” rồi dán sticker."},
+  {id:"shadow", n:"6 · Nói theo", h:"Phần 6 · Nghe – nói theo – ghi âm", how:"Nghe câu mẫu giọng Anh-Anh, bấm Ghi âm rồi nói theo. Sau đó bấm So sánh để nghe câu mẫu và giọng con liền nhau. Chế độ Nói cùng lúc (shadowing): con nói đồng thời với giọng mẫu, nên đeo tai nghe."}
 ];
 let L = 1, cur = "vocab";
 try { const s = localStorage.getItem("mtb_lv"); if (s === "1" || s === "2") L = +s; } catch(e) {}
@@ -126,8 +150,83 @@ function line(text, clip, extra){
   b.innerHTML = `<span class="ic" aria-hidden="true">🔊</span><span class="tx">${text}</span>${extra||""}`;
   b.onclick = () => playClip(clip, b); return b;
 }
+
+/* ---------- Phần 6 · Nói theo (ghi âm trên máy, không gửi đi đâu) ---------- */
+const REC = {}; let recState = null; let SHMODE = "after";
+function recSupported(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+function pickType(){ const L=["audio/mp4","audio/webm;codecs=opus","audio/webm"]; for (const x of L){ try{ if (MediaRecorder.isTypeSupported(x)) return x; }catch(e){} } return ""; }
+function stopRec(){ if (recState && recState.mr.state !== "inactive") recState.mr.stop(); }
+function clipDur(clip){ return new Promise(res => { if(!clip) return res(0); const a = new Audio(clip + ".mp3"); a.preload = "metadata"; a.onloadedmetadata = () => res(a.duration || 3); a.onerror = () => res(3); setTimeout(()=>res(3), 4000); }); }
+function playUrl(src){ return new Promise(res => { audio.onended = res; audio.onerror = res; audio.src = src; audio.play().catch(res); }); }
+function showMsg(card, txt){ const m = card.querySelector(".msg"); m.textContent = txt; m.hidden = !txt; }
+function refreshCard(card, key){ const has = !!REC[key]; card.classList.toggle("has", has); card.querySelectorAll(".need").forEach(b => b.disabled = !has); }
+async function startRec(key, card, opt){
+  if (recState) { const same = recState.key === key; stopRec(); if (same) return; }
+  if (!recSupported()) { showMsg(card, "Trình duyệt này chưa ghi âm được. Hãy mở trang bằng Safari hoặc Chrome."); return; }
+  stopAll(); active = null; showMsg(card, "");
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch(e){ showMsg(card, "Chưa dùng được micro. Bấm Cho phép khi trình duyệt hỏi. Nếu đang mở trong Zalo, bấm ⋯ rồi chọn Mở bằng trình duyệt."); return; }
+  const type = pickType(); let mr;
+  try { mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined); } catch(e){ mr = new MediaRecorder(stream); }
+  const chunks = []; const btn = card.querySelector(".rec");
+  mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  recState = { key, mr, stream, btn, timer: 0 };
+  mr.onstop = () => {
+    stream.getTracks().forEach(tr => tr.stop());
+    if (recState) clearTimeout(recState.timer);
+    if (opt.shadow) audio.pause();
+    const blob = new Blob(chunks, { type: mr.mimeType || type || "audio/webm" });
+    if (blob.size) { if (REC[key]) URL.revokeObjectURL(REC[key].url); REC[key] = { blob, url: URL.createObjectURL(blob), type: blob.type }; }
+    recState = null; btn.classList.remove("live"); btn.textContent = "🎙️ Ghi lại";
+    refreshCard(card, key);
+  };
+  const dur = await clipDur(opt.model);
+  mr.start(); btn.classList.add("live"); btn.textContent = "⏹ Dừng";
+  if (opt.shadow && opt.model) { audio.onended = null; audio.src = opt.model + ".mp3"; audio.play().catch(()=>{}); }
+  const max = opt.maxSec || Math.min(20, opt.shadow ? dur + 1.5 : dur * 1.8 + 2.5);
+  recState.timer = setTimeout(stopRec, max * 1000);
+}
+async function shareRec(key, label){
+  const r = REC[key]; if (!r) return;
+  const ext = /mp4|m4a|aac/.test(r.type) ? "m4a" : "webm";
+  const file = new File([r.blob], "DT_MakingTheBed_" + key + "." + ext, { type: r.type });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Bài nói của con", text: label }); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = r.url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+}
+function shCard(text, clip, who, opt){
+  opt = opt || {}; const key = clip || opt.key;
+  const c = document.createElement("div"); c.className = "sh";
+  c.innerHTML = `<div class="sht">${who ? `<span class="who ${who}">${who === "M" ? "Mummy" : "Child"}</span>` : ""}<span>${text}</span></div>
+    <div class="shb">${clip ? `<button class="hear">🔊 Nghe mẫu</button>` : ""}<button class="rec">🎙️ Ghi âm</button><button class="mine need" disabled>▶ Giọng con</button>${clip ? `<button class="cmp need" disabled>🔁 So sánh</button>` : ""}<button class="share need" disabled>📤 Lưu / gửi cô</button></div>
+    <p class="msg" hidden></p>`;
+  const q = s => c.querySelector(s);
+  if (clip) q(".hear").onclick = () => playClip(clip, null);
+  q(".rec").onclick = () => startRec(key, c, { model: clip, shadow: !!clip && SHMODE === "shadow", maxSec: opt.maxSec });
+  q(".mine").onclick = () => { if (REC[key]) { stopAll(); active = null; playUrl(REC[key].url); } };
+  if (clip) q(".cmp").onclick = async () => { if (!REC[key]) return; stopAll(); active = null; await playUrl(clip + ".mp3"); await new Promise(r => setTimeout(r, 500)); await playUrl(REC[key].url); };
+  q(".share").onclick = () => shareRec(key, text);
+  refreshCard(c, key);
+  return c;
+}
+function renderShadow(s, d){
+  const modes = document.createElement("div"); modes.className = "modes";
+  modes.innerHTML = `<button data-m="after">Nghe xong rồi nói</button><button data-m="shadow">Nói cùng lúc (shadowing)</button>`;
+  const hint = document.createElement("p"); hint.className = "modehint";
+  const setHint = () => { hint.textContent = SHMODE === "shadow" ? "Bấm Ghi âm: giọng mẫu phát ngay, con nói cùng lúc với giọng mẫu. Nên đeo tai nghe để bản ghi chỉ có giọng con." : "Nghe mẫu trước. Bấm Ghi âm rồi nói, máy tự dừng khi con nói xong, hoặc bấm Dừng."; modes.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === SHMODE)); };
+  modes.onclick = e => { const b = e.target.closest("button[data-m]"); if (!b) return; SHMODE = b.dataset.m; setHint(); };
+  setHint(); s.appendChild(modes); s.appendChild(hint);
+  const group = (title, rows) => { const h = document.createElement("h3"); h.className = "grp"; h.textContent = title; s.appendChild(h); rows.forEach(r => s.appendChild(r)); };
+  group("Hội thoại với Mẹ", d.dialogue.lines.map(([tx, cl, who]) => shCard(tx, cl, who)));
+  group("4 bước dọn giường", d.seq.lines.map(([tx, cl]) => shCard(tx, cl)));
+  group("Chant", d.chant.lines.map(([tx, cl]) => shCard(tx, cl)));
+  group("Bài nói gửi cô", [shCard(L === 1 ? "Con nói: Good morning, Mummy! … I can make my bed!" : "Con kể 4 bước: First… Then… Next… Finally…", null, null, { key: "free_L" + L, maxSec: 60 })]);
+  const pv = document.createElement("p"); pv.className = "privacy";
+  pv.textContent = "Giọng con chỉ lưu tạm trên máy này và mất khi tải lại trang. Bấm Lưu / gửi cô để lưu file hoặc gửi qua Zalo.";
+  s.appendChild(pv);
+}
 function render(){
-  stopAll(); active = null;
+  stopRec(); stopAll(); active = null;
   const d = D[L], a = ACTS.find(x=>x.id===cur), m = document.getElementById("main"); m.innerHTML = "";
   const s = document.createElement("section"); s.className = "act";
   s.innerHTML = `<h2>${a.h}</h2><p class="how">${a.how}</p>`; m.appendChild(s);
@@ -186,6 +285,7 @@ function render(){
     const ls=document.createElement("div"); ls.className="lines"; ls.style.marginTop="12px";
     d.seq.lines.forEach(([tx,cl],i)=>ls.appendChild(line(tx,cl,`<span class="who">${i+1}</span>`))); s.appendChild(ls);
   }
+  if (cur === "shadow") renderShadow(s, d);
   if (cur === "home") {
     s.appendChild(player(d.home.track, "Mỗi sáng dọn giường", "Chào buổi sáng → 4 bước → chant"));
     const tip=document.createElement("div"); tip.className="tip";
@@ -198,6 +298,7 @@ function tabs(){
   const t=document.getElementById("tabs"); t.innerHTML="";
   ACTS.forEach(a=>{ const b=document.createElement("button"); b.role="tab"; b.textContent=a.n; b.setAttribute("aria-selected", a.id===cur);
     b.onclick=()=>{ cur=a.id; history.replaceState(null,"","#"+a.id); tabs(); render(); }; t.appendChild(b); });
+  const sel=t.querySelector('[aria-selected="true"]'); if(sel) t.scrollLeft = sel.offsetLeft - 16;
 }
 function setL(v){ L=v; try{localStorage.setItem("mtb_lv",String(v))}catch(e){}
   document.getElementById("lv1").setAttribute("aria-pressed", v===1); document.getElementById("lv2").setAttribute("aria-pressed", v===2); render(); }
