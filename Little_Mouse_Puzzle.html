@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Little Mouse, Big House – Puzzle</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful storybook game · IDEA each page has two missing pieces: who + what (a rhyming pair)
+   PICTURE the original story pages · COLOUR D&T pastel yellow, forest green, blue accent · TYPE Baloo 2
+   LAYOUT top bar, karaoke strip, page + wooden tray, rhyme card */
+:root{--ink:#22223A;--mut:#6B6F86;--yel:#FFE27A;--yel2:#FFF4C9;--blue:#2F6FE0;--grn:#2E8B57;--bg:#FFF9E8;--line:#EEDDAA}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--yel);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:22px;font-weight:800;line-height:1}
+.seg{display:flex;background:#fff;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;font:inherit;font-weight:800;font-size:15px;padding:6px 14px;border-radius:999px;color:var(--mut);cursor:pointer;min-height:38px}
+.seg button.on{background:var(--ink);color:#fff}
+.stars{font-size:20px;font-weight:800;background:#fff;border-radius:999px;padding:4px 14px;white-space:nowrap}
+main{max-width:1060px;margin:0 auto;padding:8px 12px 24px}
+.prog{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:2px 0 8px}
+.prog i{width:12px;height:12px;border-radius:50%;background:#EADBB0}
+.prog i.d{background:#F5B800}.prog i.c{background:var(--blue);transform:scale(1.35)}
+#strip{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--line);border-radius:22px;padding:8px 10px;margin-bottom:10px;min-height:76px}
+#say{font-size:clamp(21px,3.4vw,34px);font-weight:800;line-height:1.15;flex:1}
+#say span{border-radius:8px;padding:0 2px;transition:background .12s,color .12s}
+#say span.on{background:var(--yel)}#say span.done{color:var(--blue)}
+#say .rh{display:inline-flex;gap:14px;align-items:center;flex-wrap:wrap}
+#say .rw{background:var(--yel2);border-radius:14px;padding:2px 14px}
+#say .rw b{color:#E0457B}
+.ib{width:52px;height:52px;border-radius:50%;border:0;background:var(--yel2);font-size:24px;cursor:pointer;flex:none}
+#stage{position:relative;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 6px 0 var(--line)}
+#stage img{-webkit-user-drag:none}
+.base{position:absolute;pointer-events:none}
+.bounce{animation:bo .5s}@keyframes bo{30%{transform:scale(1.02,.98)}60%{transform:scale(.99,1.01)}}
+.tray{position:absolute;left:0;background:linear-gradient(#F6D9A0,#EBC27E);border-top:5px solid #C9954D}
+.tray::before{content:"";position:absolute;inset:10px;border:3px dashed #C9954D88;border-radius:18px}
+.night{position:absolute;left:0;top:0;background:radial-gradient(circle at 30% 20%,#2c3e6b,#141d36);}
+.gap{position:absolute;pointer-events:none;background:#8F97B5;border-radius:14px;opacity:.94;box-shadow:inset 0 0 0 4px #fff9}
+.gap::after{content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:56px;opacity:.75}
+.gap.glow{animation:gg 1.2s infinite}@keyframes gg{50%{box-shadow:inset 0 0 0 9px #FFD33D;opacity:1}}
+.pc{position:absolute;cursor:grab;border-radius:12px;box-shadow:0 0 0 4px #fff,0 8px 10px #0003;animation:bob 2.4s ease-in-out infinite;transform-origin:50% 80%}
+.pc.alt{animation-delay:-1.2s}
+@keyframes bob{50%{transform:translateY(-7px) rotate(1.5deg)}}
+.pc.drag{animation:none;transform:scale(1.07) rotate(-2deg);box-shadow:0 0 0 4px #fff,0 18px 16px #0004;z-index:30;cursor:grabbing}
+.pc.home{transition:left .4s cubic-bezier(.3,1.6,.5,1),top .4s cubic-bezier(.3,1.6,.5,1)}
+.pc.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-10px) rotate(-5deg)}40%,80%{transform:translateX(10px) rotate(5deg)}}
+.pc.fixed{animation:snap .45s;cursor:default;box-shadow:none;border-radius:0}
+@keyframes snap{0%{transform:scale(1.15)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+.pc.gone{opacity:0;pointer-events:none;transition:opacity .3s}
+.pc.card{border-radius:16px}
+.spark{position:absolute;pointer-events:none;z-index:40;font-size:34px;animation:fly .9s forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.3);opacity:0}25%{opacity:1;transform:translate(calc(var(--dx)*.4),calc(var(--dy)*.4)) scale(1.2)}100%{transform:translate(var(--dx),var(--dy)) scale(.6);opacity:0}}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#FFF9E8E8;z-index:60;text-align:center;padding:20px}
+.over h2{margin:0;font-size:clamp(28px,5vw,46px);line-height:1.05}
+.btn{border:0;font:inherit;font-weight:800;font-size:19px;border-radius:16px;padding:10px 22px;cursor:pointer;background:#FFC93D;color:var(--ink);min-height:50px}
+.scn{font-size:15px;color:var(--mut);text-align:center;margin-top:10px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐭 Little Mouse, Big House</h1>
+  <div class="seg" id="df"><button data-d="easy" class="on">🙂 Easy</button><button data-d="hard">🤩 Hard</button></div>
+  <div class="stars" id="stars">⭐ 0</div>
+</header>
+<main>
+  <div class="prog" id="prog"></div>
+  <div id="strip"><div id="say">Listen and find the pieces!</div><button class="ib" id="rep" aria-label="Listen again">🔊</button></div>
+  <div id="stage"></div>
+  <div class="scn" id="scn"></div>
+</main>
+<script>
+{
+const LM={"pages": [{"img": "lm_pg0.jpg", "W": 1720, "H": 932, "t": "Mouse is designing a house.", "clip": "lm_line0", "a": {"w": "mouse", "r": [715, 625, 150, 185]}, "i": {"w": "house", "r": [1300, 20, 420, 450]}, "pair": "lm_pair0"}, {"img": "lm_pg1.jpg", "W": 860, "H": 927, "t": "The chicks lay the bricks.", "clip": "lm_line1", "a": {"w": "chicks", "r": [70, 680, 300, 190]}, "i": {"w": "bricks", "r": [0, 520, 290, 160]}, "pair": "lm_pair1"}, {"img": "lm_pg2.jpg", "W": 841, "H": 927, "t": "The dogs stack the logs.", "clip": "lm_line2", "a": {"w": "dogs", "r": [490, 250, 240, 420]}, "i": {"w": "logs", "r": [230, 420, 260, 250]}, "pair": "lm_pair2"}, {"img": "lm_pg3.jpg", "W": 860, "H": 931, "t": "The bears make the stairs.", "clip": "lm_line3", "a": {"w": "bears", "r": [500, 360, 340, 520]}, "i": {"w": "stairs", "r": [180, 430, 300, 430]}, "pair": "lm_pair3"}, {"img": "lm_pg4.jpg", "W": 837, "H": 931, "t": "The moles drill the holes.", "clip": "lm_line4", "a": {"w": "moles", "r": [200, 210, 250, 460]}, "i": {"w": "holes", "r": [40, 240, 165, 300]}, "pair": "lm_pair4"}, {"img": "lm_pg5.jpg", "W": 860, "H": 932, "t": "The boar adds the door.", "clip": "lm_line5", "a": {"w": "boar", "r": [410, 360, 210, 320]}, "i": {"w": "door", "r": [230, 100, 480, 255]}, "pair": "lm_pair5"}, {"img": "lm_pg6.jpg", "W": 843, "H": 932, "t": "The yak paints it black.", "clip": "lm_line6", "a": {"w": "yak", "r": [385, 110, 300, 550]}, "i": {"w": "black", "r": [220, 80, 160, 380]}, "pair": "lm_pair6"}, {"img": "lm_pg7.jpg", "W": 860, "H": 931, "t": "The sloth provides some cloth.", "clip": "lm_line7", "a": {"w": "sloth", "r": [595, 290, 250, 610]}, "i": {"w": "cloth", "r": [170, 540, 420, 330]}, "pair": "lm_pair7"}, {"img": "lm_pg8.jpg", "W": 836, "H": 931, "t": "The fox provides some clocks.", "clip": "lm_line8", "a": {"w": "fox", "r": [455, 270, 200, 590]}, "i": {"w": "clocks", "r": [655, 20, 181, 490]}, "pair": "lm_pair8"}, {"img": "lm_pg9.jpg", "W": 860, "H": 935, "t": "The hares arrange the chairs.", "clip": "lm_line9", "a": {"w": "hares", "r": [265, 340, 240, 560]}, "i": {"w": "chairs", "r": [50, 460, 210, 300]}, "pair": "lm_pair9"}, {"img": "lm_pg10.jpg", "W": 842, "H": 935, "t": "The slugs set out the mugs.", "clip": "lm_line10", "a": {"w": "slugs", "r": [100, 690, 185, 175]}, "i": {"w": "mugs", "r": [90, 570, 135, 125]}, "pair": "lm_pair10"}, {"img": "lm_pg11.jpg", "W": 860, "H": 927, "t": "The snake bakes a cake.", "clip": "lm_line11", "a": {"w": "snake", "r": [0, 380, 480, 470]}, "i": {"w": "cake", "r": [200, 165, 235, 205]}, "pair": "lm_pair11"}, {"img": "lm_pg12.jpg", "W": 832, "H": 927, "t": "The bats drop off some hats.", "clip": "lm_line12", "a": {"w": "bats", "r": [90, 290, 340, 260]}, "i": {"w": "hats", "r": [265, 545, 100, 140]}, "pair": "lm_pair12"}], "final": {"img": "lm_final.jpg", "W": 1712, "H": 931, "t": "When all the work is done, it's time to have some fun!", "clip": "lm_final", "q": [[0, 0, 856, 465], [856, 0, 1712, 465], [0, 465, 856, 931], [856, 465, 1712, 931]]}};
+const $=s=>document.querySelector(s), stage=$('#stage');
+let DIFF='easy', stars=0, scale=1, run=0, SC=null, cur=null, step=0, lastSay=null;
+const PAGES=LM.pages, TOTAL=PAGES.length+2;
+/* sound */
+const au=new Audio(); let ac=null;
+function play(n){return new Promise(r=>{try{au.pause()}catch(e){} au.src=n+'.mp3';au.onended=r;au.onerror=r;const p=au.play();if(p&&p.catch)p.catch(r);});}
+function tone(f,t,d,ty,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(t,ac.currentTime+d);g.gain.setValueAtTime(v||.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+const sfx={pop:()=>{tone(500,1300,.12,'sine',.3);setTimeout(()=>tone(900,1800,.1,'triangle',.2),90)},boing:()=>tone(300,120,.35,'triangle',.3),pick:()=>tone(700,900,.06,'sine',.15),
+ win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,f*1.01,.22,'triangle',.25),i*120))};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* geometry */
+function fit(){ if(!SC) return; const T=SC.H+(SC.tray||0); const mw=Math.min(document.querySelector('main').clientWidth,1036), mh=Math.max(330,innerHeight*.66);
+  scale=Math.min(mw/SC.W,mh/T); stage.style.width=SC.W*scale+'px'; stage.style.height=T*scale+'px'; stage.querySelectorAll('[data-x]').forEach(ap); }
+function ap(e){const d=e.dataset;e.style.left=d.x*scale+'px';e.style.top=d.y*scale+'px';if(d.w)e.style.width=d.w*scale+'px';if(d.h)e.style.height=d.h*scale+'px';}
+function put(e,x,y,w,h){e.dataset.x=x;e.dataset.y=y;if(w!=null)e.dataset.w=w;if(h!=null)e.dataset.h=h;ap(e);return e;}
+function mk(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function nat(ev){const r=stage.getBoundingClientRect();return{x:(ev.clientX-r.left)/scale,y:(ev.clientY-r.top)/scale};}
+function sparks(x,y,n){const em=['⭐','✨','💛','🌟'];n=n||8;for(let i=0;i<n;i++){const s=mk('div','spark',em[i%4]);const a=Math.PI*2*i/n;s.style.setProperty('--dx',Math.cos(a)*110*scale+'px');s.style.setProperty('--dy',Math.sin(a)*90*scale+'px');put(s,x-17/scale,y-17/scale);stage.appendChild(s);setTimeout(()=>s.remove(),950);}}
+function bounce(){const b=cur.base;if(!b)return;b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce');}
+/* karaoke */
+async function sayLine(t,clip){ lastSay={t,clip};
+  const words=t.split(' '); $('#say').innerHTML=words.map(w=>'<span>'+w.replace(/[&<>]/g,'')+'</span>').join(' ');
+  const sp=[...$('#say').children], wt=words.map(w=>w.replace(/[^a-z]/gi,'').length+2), tot=wt.reduce((a,b)=>a+b,0);
+  let d=2; await new Promise(r=>{const a=new Audio(clip+'.mp3');a.onloadedmetadata=()=>{d=a.duration||2;r()};a.onerror=r;setTimeout(r,1500)});
+  const body=Math.max(.6,d-.5); let tm=[],t0=200; sp.forEach((s,i)=>{tm.push(setTimeout(()=>sp.forEach((x,j)=>{x.classList.toggle('on',j===i);if(j<i)x.classList.add('done')}),t0));t0+=body*1000*wt[i]/tot;});
+  await play(clip); tm.forEach(clearTimeout); sp.forEach(x=>{x.classList.remove('on');x.classList.add('done')}); }
+function suffix(a,b){let n=0;while(n<a.length&&n<b.length&&a[a.length-1-n]===b[b.length-1-n])n++;return n>=2?n:0;}
+async function rhyme(p){ const a=p.a.w, b=p.i.w, n=suffix(a,b);
+  const fmt=w=>n?w.slice(0,w.length-n)+'<b>'+w.slice(-n)+'</b>':'<b>'+w+'</b>';
+  $('#say').innerHTML='<span class="rh"><span class="rw">'+fmt(a)+'</span>🎵<span class="rw">'+fmt(b)+'</span></span>'; lastSay={t:null,clip:p.pair}; await play(p.pair); }
+/* pieces */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function addPiece(id,src,w,h,target,cls){const e=mk('img','pc'+(cls?' '+cls:'')+(Object.keys(cur.pcs).length%2?' alt':''));e.src=src;e.alt='';e.draggable=false;stage.appendChild(e);
+  cur.pcs[id]=e; e.pw=w; e.ph=h; e.target=target||null;
+  if(target){const g=mk('div','gap');put(g,target[0],target[1],target[2],target[3]);stage.insertBefore(g,e);cur.gaps[id]=g;} return e;}
+function layoutTray(){ const list=shuffle(Object.entries(cur.pcs).filter(([n,e])=>!e.classList.contains('fixed'))); const k=list.length; if(!k)return;
+  const slotW=SC.W/k, maxH=SC.tray-50;
+  list.forEach(([n,e],i)=>{stage.appendChild(e);const sc=Math.min(1,(slotW-34)/e.pw,maxH/e.ph);const w=e.pw*sc,h=e.ph*sc;e.home=[slotW*i+slotW/2-w/2,SC.H+SC.tray/2-h/2+4,w,h];put(e,...e.home);}); }
+function want(targets){ return new Promise(res=>{ const need=new Set(targets);
+  if(DIFF==='easy') targets.forEach(n=>cur.gaps[n]&&cur.gaps[n].classList.add('glow'));
+  const live=()=>Object.entries(cur.pcs).filter(([n,e])=>!e.classList.contains('fixed'));
+  live().forEach(([n,e])=>{ let on=false,sx,sy,ox,oy;
+    e.onpointerdown=ev=>{ev.preventDefault();e.setPointerCapture(ev.pointerId);on=true;sfx.pick();e.classList.remove('home','shake');e.classList.add('drag');const q=nat(ev);sx=q.x;sy=q.y;ox=+e.dataset.x;oy=+e.dataset.y;};
+    e.onpointermove=ev=>{if(!on)return;const q=nat(ev);put(e,ox+q.x-sx,oy+q.y-sy);};
+    e.onpointerup=e.onpointercancel=()=>{ if(!on)return; on=false; e.classList.remove('drag');
+      const t=e.target, cx=+e.dataset.x+e.dataset.w/2, cy=+e.dataset.y+e.dataset.h/2;
+      const ok=need.has(n)&&t&&Math.hypot(cx-(t[0]+t[2]/2),cy-(t[1]+t[3]/2))<Math.max(150,Math.min(t[2],t[3])*.5);
+      if(ok){ e.classList.add('fixed'); e.onpointerdown=e.onpointermove=e.onpointerup=null; put(e,t[0],t[1],t[2],t[3]); if(cur.gaps[n])cur.gaps[n].remove(); sfx.pop(); sparks(t[0]+t[2]/2,t[1]+t[3]/2,10); bounce();
+        need.delete(n); if(cur.onPlace) cur.onPlace(n); if(!need.size){ live().forEach(([m,x])=>{x.onpointerdown=x.onpointermove=x.onpointerup=null}); setTimeout(res,450);} }
+      else { sfx.boing(); e.classList.add('home'); put(e,...e.home); void e.offsetWidth; e.classList.add('shake'); setTimeout(()=>e.classList.remove('shake'),460); } };
+  }); }); }
+/* scenes */
+function openScene(S,title){ SC=S; stage.innerHTML=''; cur={pcs:{},gaps:{}};
+  if(S.night){const n=mk('div','night');put(n,0,0,S.W,S.H);stage.appendChild(n);cur.base=n;}
+  if(S.img){const b=mk('img','base');b.src=S.img;b.alt='';put(b,0,0,S.W,S.H);stage.appendChild(b);cur.base=b;if(S.hideBase)b.style.opacity=0;}
+  if(S.tray){const t=mk('div','tray');put(t,0,S.H,S.W,S.tray);stage.appendChild(t);}
+  $('#scn').textContent=title||''; fit(); }
+function prog(){const p=$('#prog');p.innerHTML='';for(let i=0;i<TOTAL;i++){const e=mk('i');if(i<step)e.className='d';if(i===step)e.className='c';p.appendChild(e);}}
+function star(){stars++;$('#stars').textContent='⭐ '+stars;}
+async function game(){
+  const my=++run; step=0; stars=0; $('#stars').textContent='⭐ 0'; prog();
+  for(let i=0;i<PAGES.length;i++){ const p=PAGES[i]; step=i; prog();
+    openScene({img:p.img,W:p.W,H:p.H,tray:290},'Page '+(i+1)+' of '+PAGES.length);
+    addPiece('a','lm_pg'+i+'_a.jpg',p.a.r[2],p.a.r[3],p.a.r); addPiece('i','lm_pg'+i+'_i.jpg',p.i.r[2],p.i.r[3],p.i.r);
+    const others=shuffle(PAGES.map((q,j)=>j).filter(j=>j!==i)).slice(0,DIFF==='hard'?3:1);
+    others.forEach((j,k)=>{const q=PAGES[j],side=Math.random()<.5?'a':'i';addPiece('x'+k,'lm_pg'+j+'_'+side+'.jpg',q[side].r[2],q[side].r[3],null);});
+    layoutTray(); fit();
+    await sayLine(p.t,p.clip); if(my!==run)return;
+    await want(['a','i']); if(my!==run)return;
+    await sleep(300); await rhyme(p); if(my!==run)return; star(); sfx.win(); await sleep(900); if(my!==run)return; }
+  /* party jigsaw */
+  step=PAGES.length; prog(); const F=LM.final;
+  openScene({img:F.img,W:F.W,H:F.H,tray:330,hideBase:true},'Party time!');
+  const bg=mk('div','night');put(bg,0,0,F.W,F.H);stage.insertBefore(bg,stage.children[1]);
+  F.q.forEach((b,k)=>addPiece('q'+(k+1),'lm_fin_q'+(k+1)+'.jpg',b[2]-b[0],b[3]-b[1],[b[0],b[1],b[2]-b[0],b[3]-b[1]]));
+  layoutTray(); fit(); await sayLine(F.t,F.clip); if(my!==run)return;
+  await want(['q1','q2','q3','q4']); if(my!==run)return; cur.base.style.opacity=1; Object.values(cur.pcs).forEach(e=>e.classList.add('gone')); sfx.win(); sparks(F.W/2,F.H/2,16); star();
+  await play(F.clip); if(my!==run)return; await sleep(500);
+  /* rhyme match bonus */
+  step=PAGES.length+1; prog();
+  const AN=['moles','boar','hares','snake'], IT={moles:'holes',boar:'door',hares:'chairs',snake:'cake'};
+  const W=1000,CW=182,CH=276,gapX=(W-4*CW)/5;
+  openScene({night:true,W,H:640,tray:330},'Match the rhyming words!');
+  AN.forEach((a,k)=>{const x=gapX+k*(CW+gapX);const c=mk('img','base');c.src='lm_card_'+a+'.jpg';c.alt=a;c.style.borderRadius='14px';put(c,x,24,CW,CH);stage.appendChild(c);
+    addPiece(IT[a],'lm_card_'+IT[a]+'.jpg',CW,CH,[x,CH+44,CW,CH],'card');});
+  layoutTray(); fit();
+  cur.onPlace=n=>{const a=AN.find(x=>IT[x]===n); play('lm_m_'+a); $('#say').innerHTML='<span class="rh"><span class="rw">'+a+'</span>🎵<span class="rw">'+n+'</span></span>';};
+  $('#say').textContent='Match the rhyming words!'; lastSay={t:'Match the rhyming words!',clip:'lm_match'}; await play('lm_match'); if(my!==run)return;
+  await want(['holes','door','chairs','cake']); if(my!==run)return; await sleep(1200); star(); sfx.win();
+  const o=mk('div','over','<div style="font-size:64px">🏆🐭🏠</div><h2>Well done!</h2><div style="font-size:22px;font-weight:800">⭐ '+stars+' / '+TOTAL+'</div>');
+  const a=mk('button','btn','🔁 Play again');a.onclick=()=>{o.remove();game()};o.appendChild(a);stage.appendChild(o); play('lm_welldone'); step=TOTAL; prog();
+}
+document.querySelectorAll('#df button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#df button').forEach(x=>x.classList.toggle('on',x===b));DIFF=b.dataset.d;game();});
+$('#rep').onclick=()=>{ if(!lastSay)return; if(lastSay.t) sayLine(lastSay.t,lastSay.clip); else play(lastSay.clip); };
+addEventListener('resize',fit);
+window.__dbg={get cur(){return cur},get scale(){return scale},get step(){return step}};
+openScene({img:'lm_cover.jpg',W:922,H:921,tray:0},''); prog();
+const o=mk('div','over','<div style="font-size:54px">🧩🐭</div><h2>Little Mouse, Big House</h2><div style="font-size:20px;color:#6B6F86;font-weight:700">Listen · Find who and what · Put them in!</div>');
+const s=mk('button','btn','▶ Start');s.style.fontSize='24px';s.onclick=()=>{o.remove();game();};o.appendChild(s);stage.appendChild(o);
+}
+</script>
+</body>
+</html>
