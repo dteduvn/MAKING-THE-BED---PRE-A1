@@ -174,7 +174,18 @@ window.__dbg={get cur(){return cur},get scale(){return scale},get step(){return 
 openScene({img:'lm_cover.jpg',W:922,H:921,tray:0},''); prog();
 const o=mk('div','over','<div style="font-size:54px">🧩🐭</div><h2>Little Mouse, Big House</h2><div style="font-size:20px;color:#6B6F86;font-weight:700">Listen · Find who and what · Put them in!</div>');
 const s=mk('button','btn','▶ Start');s.style.fontSize='24px';s.onclick=()=>{o.remove();game();};o.appendChild(s);stage.appendChild(o);
+
+/* Gửi kết quả ghép hình: khi xong cả câu chuyện, hoặc số trang đã ghép khi rời trang */
+ var sent=0; var _s=star, _g=game;
+  function lab(){ return 'Ghép hình '+(DIFF==='hard'?'Hard':'Easy'); }
+  game=function(){ sent=0; return _g.apply(this, arguments); };
+  star=function(){ var r=_s.apply(this, arguments); var n=TOTAL; if(stars>=n && sent<n){ sent=n; DTS.report('Truyện Little Mouse', lab(), n, n, 22); } return r; };
+  function leave(){ var n=TOTAL; if(stars>sent && stars<n){ sent=stars; DTS.report('Truyện Little Mouse', lab(), stars, n, 22, true); } }
+  addEventListener('pagehide', leave); document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') leave(); });
+
 }
 </script>
+
+<script src="dt_sheet.js"></script>
 </body>
 </html>

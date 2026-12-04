@@ -356,3 +356,18 @@ document.getElementById("lv1").onclick=()=>setL(1); document.getElementById("lv2
 window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(ACTS.some(a=>a.id===h)){cur=h;tabs();render();} });
 setL(L); tabs();
 </script>
+
+<script src="dt_sheet.js"></script>
+<script>
+/* Gửi kết quả phần 6 Nói theo và phần 7 Câu cô hỏi: số câu con đã ghi âm */
+(function(){ var last={};
+  function counts(){ var d=D[L], ask=0, say=0, free=0;
+    Object.keys(REC).forEach(function(k){ if(k.indexOf('ask_L'+L+'_')===0) ask++; else if(k==='free_L'+L) free++; else if(k.indexOf('ask_')!==0 && k.indexOf('free_')!==0) say++; });
+    var nSay=d.dialogue.lines.length+d.seq.lines.length+d.chant.lines.length;
+    return [['Nói theo L'+L, Math.min(say,nSay), nSay],['Câu cô hỏi L'+L, ask, ASK[String(L)].length],['Bài nói gửi cô L'+L, free, 1]]; }
+  function flush(beacon){ counts().forEach(function(x){ if(x[1]>0 && x[1]!==last[x[0]]){ last[x[0]]=x[1]; DTS.report('Truyện Making the Bed', x[0], x[1], x[2], 21, beacon); } }); }
+  addEventListener('pagehide', function(){ flush(true); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') flush(true); });
+  var _r=render; render=function(){ flush(false); return _r.apply(this, arguments); };
+})();
+</script>

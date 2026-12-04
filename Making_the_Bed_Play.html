@@ -363,5 +363,12 @@ shLabel();
   SEQ=buildSeq(); dotsDraw(); caption(SEQ[0],false);
   b.onclick=()=>{ ov.remove(); cur=null; start(); }; })();
 </script>
+
+<script src="dt_sheet.js"></script>
+<script>
+/* Gửi kết quả: hoàn thành cả câu chuyện (Làm theo truyện / Shadowing) */
+(function(){ var _e=end; end=function(){ var r=_e.apply(this, arguments);
+  DTS.report('Truyện Making the Bed', 'Play L'+L+' – '+(MODE==='play'?'Làm theo truyện':'Shadowing cả truyện'), 1, 1, 21); return r; }; })();
+</script>
 </body>
 </html>

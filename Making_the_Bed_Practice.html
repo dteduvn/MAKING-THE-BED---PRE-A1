@@ -1,3 +1,7 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Making the Bed Practice</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
@@ -477,4 +481,17 @@ function gHome(){
   $("dn").onclick = () => { au.pause(); star(); finish("home"); };
 }
 home();
+</script>
+
+<script src="dt_sheet.js"></script>
+<script>
+/* Gửi kết quả: mỗi trò chơi khi hoàn thành, điểm = số lần đúng / (đúng + sai) */
+(function(){ var c=0, w=0; var _s=star, _w=wrong, _f=finish, _h=home;
+  star=function(){ c++; return _s.apply(this, arguments); };
+  wrong=function(){ w++; return _w.apply(this, arguments); };
+  home=function(){ c=0; w=0; return _h.apply(this, arguments); };
+  finish=function(id){ var g=(GAMES.find(function(x){return x.id===id;})||{n:id});
+    var tot=c+w; DTS.report('Truyện Making the Bed', 'Luyện tập L'+L+' – '+g.n, tot?c:1, tot||1, 21); c=0; w=0;
+    return _f.apply(this, arguments); };
+})();
 </script>

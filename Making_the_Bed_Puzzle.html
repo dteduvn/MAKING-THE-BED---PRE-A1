@@ -258,7 +258,18 @@ window.__dbg={get cur(){return cur},get scale(){return scale},get SC(){return SC
 openScene({key:'intro',img:'done_lg.jpg',W:920,H:760,tray:0,title:''}); prog();
 const o=mk('div','over','<div style="font-size:54px">🧩🛏️</div><h2>Making the Bed</h2><div style="font-size:20px;color:#6B6F86;font-weight:700">Listen · Find the piece · Put it in!</div>');
 const s=mk('button','btn','▶ Start');s.style.fontSize='24px';s.onclick=()=>{o.remove();game();};o.appendChild(s);stage.appendChild(o);
+
+/* Gửi kết quả ghép hình: khi xong cả 8 cảnh, hoặc số cảnh đã ghép khi rời trang */
+ var sent=0; var _d=sceneDone, _g=game;
+  function lab(){ return 'Ghép hình L'+L+' '+(DIFF==='hard'?'Hard':'Easy'); }
+  game=function(){ sent=0; return _g.apply(this, arguments); };
+  sceneDone=async function(){ var r=await _d.apply(this, arguments); if(stars>=8 && sent<8){ sent=8; DTS.report('Truyện Making the Bed', lab(), 8, 8, 21); } return r; };
+  function leave(){ if(stars>sent && stars<8){ sent=stars; DTS.report('Truyện Making the Bed', lab(), stars, 8, 21, true); } }
+  addEventListener('pagehide', leave); document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') leave(); });
+
 }
 </script>
+
+<script src="dt_sheet.js"></script>
 </body>
 </html>
