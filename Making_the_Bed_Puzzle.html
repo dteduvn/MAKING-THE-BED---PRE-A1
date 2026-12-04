@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Making the Bed – Puzzle</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful picture-book game · IDEA story pages with missing puzzle pieces on a wooden tray
+   PICTURE the original story scenes · COLOUR D&T pastel yellow, story lavender, blue accent · TYPE Baloo 2
+   LAYOUT top bar, karaoke sentence strip, scene + tray, progress */
+:root{--ink:#22223A;--mut:#6B6F86;--yel:#FFE27A;--yel2:#FFF4C9;--blue:#2F6FE0;--grn:#1FA35B;--bg:#FFF9E8;--line:#EEDDAA}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--yel);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:24px;font-weight:800;line-height:1}
+.seg{display:flex;background:#fff;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;font:inherit;font-weight:800;font-size:15px;padding:6px 14px;border-radius:999px;color:var(--mut);cursor:pointer;min-height:38px}
+.seg button.on{background:var(--ink);color:#fff}
+.stars{font-size:20px;font-weight:800;background:#fff;border-radius:999px;padding:4px 14px;white-space:nowrap}
+main{max-width:1060px;margin:0 auto;padding:8px 12px 24px}
+.prog{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:2px 0 8px}
+.prog i{width:11px;height:11px;border-radius:50%;background:#EADBB0}
+.prog i.d{background:#F5B800}.prog i.c{background:var(--blue);transform:scale(1.35)}
+#strip{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--line);border-radius:22px;padding:8px 10px 8px 8px;margin-bottom:10px}
+#strip img{width:54px;height:54px;border-radius:50%;border:3px solid var(--yel);flex:none}
+#say{font-size:clamp(21px,3.4vw,34px);font-weight:800;line-height:1.15;flex:1}
+#say span{border-radius:8px;padding:0 2px;transition:background .12s,color .12s}
+#say span.on{background:var(--yel)}#say span.done{color:var(--blue)}
+.ib{width:52px;height:52px;border-radius:50%;border:0;background:var(--yel2);font-size:24px;cursor:pointer;flex:none}
+#stage{position:relative;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 6px 0 var(--line)}
+#stage img{-webkit-user-drag:none}
+.base{position:absolute;pointer-events:none}
+.bounce{animation:bo .5s}
+@keyframes bo{30%{transform:scale(1.025,.975)}60%{transform:scale(.99,1.01)}}
+.tray{position:absolute;left:0;background:linear-gradient(#F6D9A0,#EBC27E);border-top:5px solid #C9954D}
+.tray::before{content:"";position:absolute;inset:10px;border:3px dashed #C9954D88;border-radius:18px}
+.gap{position:absolute;pointer-events:none;background:#8F97B5;border-radius:14px;opacity:.93;box-shadow:inset 0 0 0 4px #fff8}
+.gap::after{content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:64px;opacity:.7}
+.sil{position:absolute;pointer-events:none;opacity:.9}
+.glow{animation:glow 1.2s infinite}
+@keyframes glow{50%{filter:drop-shadow(0 0 12px #FFD33D) drop-shadow(0 0 4px #FFD33D);opacity:1}}
+.gap.glow{animation:gg 1.2s infinite}@keyframes gg{50%{box-shadow:inset 0 0 0 8px #FFD33D;opacity:.95}}
+.pc{position:absolute;cursor:grab;filter:drop-shadow(0 6px 4px #0003);animation:bob 2.4s ease-in-out infinite;transform-origin:50% 80%}
+.pc.r{border-radius:10px;box-shadow:0 0 0 3px #fff}
+.pc.alt{animation-delay:-1.2s}
+@keyframes bob{50%{transform:translateY(-7px) rotate(2deg)}}
+.pc.drag{animation:none;transform:scale(1.08) rotate(-2deg);filter:drop-shadow(0 16px 10px #0004);z-index:30;cursor:grabbing}
+.pc.home{transition:left .4s cubic-bezier(.3,1.6,.5,1),top .4s cubic-bezier(.3,1.6,.5,1)}
+.pc.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-10px) rotate(-6deg)}40%,80%{transform:translateX(10px) rotate(6deg)}}
+.pc.fixed{animation:snap .45s;cursor:default;filter:none;box-shadow:none}
+.pc.still{animation:none;cursor:default;filter:none}
+@keyframes snap{0%{transform:scale(1.2)}60%{transform:scale(.94)}100%{transform:scale(1)}}
+.pc.gone{opacity:0;pointer-events:none;transition:opacity .3s}
+.wig{animation:wig .3s 3}@keyframes wig{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.bub{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;color:var(--ink);pointer-events:none;padding:9%;line-height:1.1;opacity:0;transition:opacity .25s;z-index:12}
+.bub.show{opacity:1}
+.spark{position:absolute;pointer-events:none;z-index:40;font-size:34px;animation:fly .9s forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.3);opacity:0}25%{opacity:1;transform:translate(calc(var(--dx)*.4),calc(var(--dy)*.4)) scale(1.2)}100%{transform:translate(var(--dx),var(--dy)) scale(.6);opacity:0}}
+.tapz{position:absolute;border-radius:30px;cursor:pointer;z-index:22}
+.tapz.glow{box-shadow:inset 0 0 0 5px #FFD33Daa;animation:tz 1.2s infinite}
+@keyframes tz{50%{box-shadow:inset 0 0 0 10px #FFD33D88;background:#FFD33D22}}
+.cnt{position:absolute;z-index:23;display:flex;gap:8px;pointer-events:none}
+.cnt b{width:46px;height:46px;border-radius:50%;background:#fff;border:4px solid #F5B800;display:flex;align-items:center;justify-content:center;font-size:22px}
+.cnt b.on{background:#F5B800}
+.handle{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:#FFC93D;border:5px solid #fff;box-shadow:0 4px 10px #0004;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:grab;z-index:25;animation:hb 1.2s infinite}
+@keyframes hb{50%{transform:scale(1.12)}}
+svg.guide,canvas.wr{position:absolute;left:0;top:0}
+svg.guide{pointer-events:none;z-index:24}canvas.wr{z-index:24;touch-action:none;cursor:pointer}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#FFF9E8E8;z-index:60;text-align:center;padding:20px}
+.over h2{margin:0;font-size:clamp(28px,5vw,46px);line-height:1.05}
+.btn{border:0;font:inherit;font-weight:800;font-size:19px;border-radius:16px;padding:10px 22px;cursor:pointer;background:#FFC93D;color:var(--ink);min-height:50px}
+.btn.l{background:#fff;border:3px solid var(--line)}
+.scn{font-size:15px;color:var(--mut);text-align:center;margin-top:10px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧩 Making the Bed</h1>
+  <div class="seg" id="lv"><button data-l="1" class="on">Level 1</button><button data-l="2">Level 2</button></div>
+  <div class="seg" id="df"><button data-d="easy" class="on">🙂 Easy</button><button data-d="hard">🤩 Hard</button></div>
+  <div class="stars" id="stars">⭐ 0 / 8</div>
+</header>
+<main>
+  <div class="prog" id="prog"></div>
+  <div id="strip"><img id="av" src="ia_mummy.png" alt="Speaker"><div id="say">Listen and do!</div><button class="ib" id="rep" aria-label="Listen again">🔊</button></div>
+  <div id="stage"></div>
+  <div class="scn" id="scn"></div>
+</main>
+<script>
+{
+const DATA={"1": {"dlg": [["Wake up! It's morning!", "L1_dlg_1", "M"], ["Good morning, Mummy!", "L1_dlg_2", "B"], ["Good morning, sleepyhead!", "L1_dlg_3", "M"], ["Get up, please. Let's make the bed!", "L1_dlg_4", "M"], ["OK, Mummy!", "L1_dlg_5", "B"], ["Well done! A tidy bed!", "L1_dlg_6", "M"], ["I can make my bed!", "L1_dlg_7", "B"]], "steps": [["Take the pillows off.", "L1_step1_1", 1], ["Take the teddy off.", "L1_step1_2", 1], ["Put them down.", "L1_step1_3", 1], ["Pull the sheet.", "L1_step2_1", 2], ["Make it smooth.", "L1_step2_2", 2], ["Put the blanket on.", "L1_step3_1", 3], ["Pull, pull, pull!", "L1_step3_2", 3], ["Nice and tight!", "L1_step3_3", 3], ["Put the pillows back.", "L1_step4_1", 4], ["Put the teddy back.", "L1_step4_2", 4], ["All done!", "L1_step4_3", 4]]}, "2": {"dlg": [["Rise and shine! Wakey wakey! It's time to wake up!", "L2_dlg_1", "M"], ["Good morning, Mummy.", "L2_dlg_2", "B"], ["Good morning, sleepyhead. Now get up and help me make the bed.", "L2_dlg_3", "M"], ["OK, Mummy.", "L2_dlg_4", "B"], ["Come on. Let me show you how to make the bed.", "L2_dlg_5", "M"], ["There you have it! A well-made bed!", "L2_dlg_6", "M"], ["I can make my bed!", "L2_dlg_7", "B"]], "steps": [["First, take the pillows off the bed.", "L2_step1_1", 1], ["Take your soft toys off, too.", "L2_step1_2", 1], ["Put them on the floor.", "L2_step1_3", 1], ["Then, tuck the sheet under the mattress.", "L2_step2_1", 2], ["Make it smooth and neat.", "L2_step2_2", 2], ["Next, put the blanket on.", "L2_step3_1", 3], ["Tuck it in the same way.", "L2_step3_2", 3], ["Pull it very tight.", "L2_step3_3", 3], ["Finally, put the pillows back.", "L2_step4_1", 4], ["Put your soft toys back, too.", "L2_step4_2", 4], ["Put them at the head of the bed.", "L2_step4_3", 4]]}};
+const $=s=>document.querySelector(s), stage=$('#stage');
+let L='1', DIFF='easy', stars=0, scale=1, run=0, SC=null, cur=null;
+/* ---------- sound ---------- */
+const au=new Audio(); let ac=null;
+function play(n){return new Promise(r=>{try{au.pause()}catch(e){} au.src=n+'.mp3';au.onended=r;au.onerror=r;const p=au.play();if(p&&p.catch)p.catch(r);});}
+function tone(f,t,d,ty,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(t,ac.currentTime+d);g.gain.setValueAtTime(v||.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+const sfx={pop:()=>{tone(500,1300,.12,'sine',.3);setTimeout(()=>tone(900,1800,.1,'triangle',.2),90)},boing:()=>tone(300,120,.35,'triangle',.3),pick:()=>tone(700,900,.06,'sine',.15),
+ win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,f*1.01,.22,'triangle',.25),i*120)),ring:()=>{for(let i=0;i<6;i++)setTimeout(()=>tone(1400,1500,.07,'square',.08),i*90)},
+ swish:()=>tone(200,900,.3,'sawtooth',.06)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* ---------- geometry ---------- */
+function fit(){ if(!SC) return; const T=SC.H+(SC.tray||0); const mw=Math.min(document.querySelector('main').clientWidth,1036), mh=Math.max(320,innerHeight*.64);
+  scale=Math.min(mw/SC.W,mh/T); stage.style.width=SC.W*scale+'px'; stage.style.height=T*scale+'px';
+  stage.querySelectorAll('[data-x]').forEach(ap); stage.querySelectorAll('svg.guide,canvas.wr').forEach(e=>{e.style.width=SC.W*scale+'px';e.style.height=SC.H*scale+'px'}); }
+function ap(e){const d=e.dataset;e.style.left=d.x*scale+'px';e.style.top=d.y*scale+'px';if(d.w)e.style.width=d.w*scale+'px';if(d.h)e.style.height=d.h*scale+'px';if(e.classList.contains('bub'))fitText(e);}
+function put(e,x,y,w,h){e.dataset.x=x;e.dataset.y=y;if(w!=null)e.dataset.w=w;if(h!=null)e.dataset.h=h;ap(e);return e;}
+function mk(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function nat(ev){const r=stage.getBoundingClientRect();return{x:(ev.clientX-r.left)/scale,y:(ev.clientY-r.top)/scale};}
+function fitText(e){let fs=Math.max(12,e.dataset.w*scale/6.5);e.style.fontSize=fs+'px';let n=0;while(n++<30&&(e.scrollHeight>e.clientHeight+2||e.scrollWidth>e.clientWidth+2)&&fs>9){fs*=.92;e.style.fontSize=fs+'px';}}
+function sparks(x,y,n){const em=['⭐','✨','💛','🌟'];n=n||8;for(let i=0;i<n;i++){const s=mk('div','spark',em[i%4]);const a=Math.PI*2*i/n;s.style.setProperty('--dx',Math.cos(a)*110*scale+'px');s.style.setProperty('--dy',Math.sin(a)*90*scale+'px');put(s,x-17/scale,y-17/scale);stage.appendChild(s);setTimeout(()=>s.remove(),950);}}
+function bounce(){const b=cur.base;b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce');}
+/* ---------- karaoke ---------- */
+async function sayLine(it){
+  $('#av').src=it.who==='B'?'ia_boy.png':'ia_mummy.png';
+  const words=it.t.split(' '); $('#say').innerHTML=words.map(w=>'<span>'+w.replace(/[&<>]/g,'')+'</span>').join(' ');
+  const sp=[...$('#say').children], wt=words.map(w=>w.replace(/[^a-z]/gi,'').length+2), tot=wt.reduce((a,b)=>a+b,0);
+  let d=2; await new Promise(r=>{const a=new Audio(it.clip+'.mp3');a.onloadedmetadata=()=>{d=a.duration||2;r()};a.onerror=r;setTimeout(r,1500)});
+  const body=Math.max(.6,d-.45); let t=250; const tm=[];
+  sp.forEach((s,i)=>{tm.push(setTimeout(()=>sp.forEach((x,j)=>{x.classList.toggle('on',j===i);if(j<i)x.classList.add('done')}),t));t+=body*1000*wt[i]/tot;});
+  const b=cur&&cur.bub&&cur.bub[it.who]; if(b){b.textContent=it.t;b.classList.add('show');fitText(b);}
+  await play(it.clip); tm.forEach(clearTimeout); sp.forEach(x=>{x.classList.remove('on');x.classList.add('done')});
+}
+/* ---------- pieces ---------- */
+const PIECE={
+ clock:{src:'ia_clock.png',w:100,h:133}, lamp:{src:'ia_lamp.png',w:110,h:155}, stool:{src:'ia_stool.png',w:120,h:140},
+ pillow1:{src:'ia_pillow1.png',w:206,h:149}, teddy1:{src:'ia_teddy1.png',w:205,h:158},
+ pillow:{src:'ia_pillow2.png',w:225,h:141}, teddy:{src:'ia_teddy2.png',w:164,h:133}, blanket:{src:'ia_blanket.png',w:455,h:342},
+ c2boy:{src:'ia_c2_boy.jpg',w:774,h:518,r:1}, c2mum:{src:'ia_c2_mum.jpg',w:552,h:518,r:1},
+ c3mum:{src:'ia_c3_mum.jpg',w:460,h:782,r:1}, c3boy:{src:'ia_c3_boy.jpg',w:438,h:782,r:1},
+ q1:{src:'ia_done_q1.jpg',w:460,h:380,r:1}, q2:{src:'ia_done_q2.jpg',w:460,h:380,r:1}, q3:{src:'ia_done_q3.jpg',w:460,h:380,r:1}, q4:{src:'ia_done_q4.jpg',w:460,h:380,r:1}
+};
+function addPiece(n,target,startOnBoard){const p=PIECE[n];const e=mk('img','pc'+(p.r?' r':'')+(Object.keys(cur.pcs).length%2?' alt':''));e.src=p.src;e.alt=n;e.draggable=false;stage.appendChild(e);
+  cur.pcs[n]=e; e.target=target||null;
+  if(target){ let g; if(p.r){g=mk('div','gap');}else{g=mk('img','sil');g.src=p.src.replace('.png','_sil.png');g.alt='';}
+    put(g,target[0],target[1],target[2]||p.w,target[3]||p.h); stage.insertBefore(g,e); cur.gaps[n]=g; }
+  if(startOnBoard){ e.home=startOnBoard; put(e,...startOnBoard); }
+  return e;}
+function layoutTray(){ const list=Object.entries(cur.pcs).filter(([n,e])=>!e.classList.contains('fixed')&&!e.onBoard); const k=list.length; if(!k) return;
+  const slotW=SC.W/k, maxH=SC.tray-46;
+  list.forEach(([n,e],i)=>{const p=PIECE[n];const sc=Math.min(1,(slotW-30)/p.w,maxH/p.h);const w=p.w*sc,h=p.h*sc;e.home=[slotW*i+slotW/2-w/2,SC.H+SC.tray/2-h/2+4,w,h];put(e,...e.home);});}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* wait until all `targets` are placed (any order) */
+function want(targets){ return new Promise(res=>{ const need=new Set(targets);
+  if(DIFF==='easy') targets.forEach(n=>cur.gaps[n]&&cur.gaps[n].classList.add('glow'));
+  const live=()=>Object.entries(cur.pcs).filter(([n,e])=>!e.classList.contains('fixed'));
+  live().forEach(([n,e])=>{ let on=false,sx,sy,ox,oy;
+    e.onpointerdown=ev=>{ev.preventDefault();e.setPointerCapture(ev.pointerId);on=true;sfx.pick();e.classList.remove('home','shake');e.classList.add('drag');const q=nat(ev);sx=q.x;sy=q.y;ox=+e.dataset.x;oy=+e.dataset.y;};
+    e.onpointermove=ev=>{if(!on)return;const q=nat(ev);put(e,ox+q.x-sx,oy+q.y-sy);};
+    e.onpointerup=e.onpointercancel=()=>{ if(!on)return; on=false; e.classList.remove('drag');
+      const p=PIECE[n],t=e.target, cx=+e.dataset.x+e.dataset.w/2, cy=+e.dataset.y+e.dataset.h/2;
+      const tw=t?(t[2]||p.w):0, th=t?(t[3]||p.h):0, ok=need.has(n)&&t&&Math.hypot(cx-(t[0]+tw/2),cy-(t[1]+th/2))<Math.max(160,Math.min(tw,th)*.45);
+      if(ok){ e.classList.add('fixed'); e.onpointerdown=e.onpointermove=e.onpointerup=null; put(e,t[0],t[1],tw,th); if(cur.gaps[n])cur.gaps[n].remove(); sfx.pop(); sparks(t[0]+tw/2,t[1]+th/2,10); bounce();
+        need.delete(n); if(!need.size){ live().forEach(([m,x])=>{x.onpointerdown=x.onpointermove=x.onpointerup=null}); setTimeout(res,450);} }
+      else { sfx.boing(); e.classList.add('home'); put(e,...e.home); void e.offsetWidth; e.classList.add('shake'); setTimeout(()=>e.classList.remove('shake'),460); }
+    };
+  });
+}); }
+function tapIt(r,n,onTap){return new Promise(res=>{const z=mk('div','tapz'+(DIFF==='easy'?' glow':''));put(z,r[0],r[1],r[2]-r[0],r[3]-r[1]);stage.appendChild(z);let k=0,cnt=null;
+  if(n>1){cnt=mk('div','cnt');for(let i=0;i<n;i++)cnt.appendChild(mk('b','',i+1));put(cnt,r[0]+10,r[1]-56);stage.appendChild(cnt);}
+  z.onpointerdown=ev=>{ev.preventDefault();const q=nat(ev);k++;if(cnt)cnt.children[k-1].classList.add('on');sfx.pop();sparks(q.x,q.y,6);if(onTap)onTap(k);if(k>=n){z.remove();setTimeout(()=>{if(cnt)cnt.remove();res()},300);}};});}
+function swipe(x0,y0,x1,y1,onMove,icon){return new Promise(res=>{const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.setAttribute('class','guide');g.setAttribute('viewBox',`0 0 ${SC.W} ${SC.H}`);
+  g.innerHTML=`<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#FFC93D"/></marker></defs><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#fff" stroke-width="24" stroke-linecap="round" opacity=".85"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#FFC93D" stroke-width="11" stroke-dasharray="18 14" stroke-linecap="round" marker-end="url(#ah)"/>`;
+  stage.appendChild(g);fit();const h=mk('div','handle',icon||'✋');put(h,x0,y0);stage.appendChild(h);const dx=x1-x0,dy=y1-y0,L2=dx*dx+dy*dy;let on=false;
+  const fin=()=>{if(onMove)onMove(1);sfx.swish();sparks(x1,y1,6);bounce();setTimeout(()=>{h.remove();g.remove();res()},350)};
+  h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);on=true;h.style.animation='none';};
+  h.onpointermove=e=>{if(!on)return;const p=nat(e);let t=((p.x-x0)*dx+(p.y-y0)*dy)/L2;t=Math.max(0,Math.min(1,t));put(h,x0+dx*t,y0+dy*t);if(onMove)onMove(t);if(t>.96){on=false;h.onpointermove=h.onpointerdown=null;fin();}};
+  h.onpointerup=h.onpointercancel=()=>{if(!on)return;on=false;const t=((+h.dataset.x-x0)*dx+(+h.dataset.y-y0)*dy)/L2;if(t>.8)fin();else{put(h,x0,y0);if(onMove)onMove(0);h.style.animation='';}};});}
+function rub(pts,R){return new Promise(res=>{const c=mk('canvas','wr');c.width=SC.W;c.height=SC.H;stage.appendChild(c);fit();const x=c.getContext('2d');let left=pts.map(p=>({x:p[0],y:p[1]}));
+  const draw=()=>{x.clearRect(0,0,SC.W,SC.H);x.lineCap='round';for(const w of left){x.save();x.translate(w.x,w.y);x.rotate(-.45);x.strokeStyle='#9aa3b5';x.lineWidth=6;x.beginPath();for(let i=-50;i<=50;i+=4){const y=Math.sin(i/7)*7;i===-50?x.moveTo(i,y):x.lineTo(i,y);}x.stroke();x.strokeStyle='#c7cdd9';x.lineWidth=4;x.beginPath();for(let i=-40;i<=40;i+=4){const y=14+Math.sin(i/6)*5;i===-40?x.moveTo(i,y):x.lineTo(i,y);}x.stroke();x.restore();}};
+  draw();let down=false;const go=e=>{const p=nat(e);const b=left.length;left=left.filter(w=>Math.hypot(w.x-p.x,w.y-p.y)>R);if(left.length<b){draw();sfx.pick();sparks(p.x,p.y,3);}if(!left.length){c.onpointermove=c.onpointerdown=null;bounce();setTimeout(()=>{c.remove();res()},300);}};
+  c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);down=true;go(e)};c.onpointermove=e=>{if(down)go(e)};c.onpointerup=c.onpointercancel=()=>down=false;});}
+/* ---------- scenes ---------- */
+const SCENES=[
+ {key:'comic1',img:'comic1_lg.jpg',W:1400,H:659,tray:270,bub:{M:[115,10,555,350],Z:[10,315,400,585]},title:'Wake up!'},
+ {key:'comic2',img:'comic2_lg.jpg',W:1400,H:568,tray:270,bub:{B:[45,80,380,310],M:[870,25,1330,185]},title:'Good morning!'},
+ {key:'comic3',img:'comic3_lg.jpg',W:1400,H:876,tray:300,bub:{M:[40,80,575,455],B:[100,470,645,840]},title:'Get up, please!'},
+ {key:'step1',img:'ia_step1.jpg',W:920,H:850,tray:240,title:'Step 1'},
+ {key:'step2',img:'step2_lg.jpg',W:830,H:650,tray:0,title:'Step 2'},
+ {key:'step3',img:'ia_step3_nb.jpg',W:795,H:680,tray:240,title:'Step 3'},
+ {key:'step4',img:'ia_done_clean.jpg',W:920,H:760,tray:230,title:'Step 4'},
+ {key:'done',img:'',W:920,H:760,tray:240,title:'All done!'}];
+function openScene(S){ SC=S; stage.innerHTML=''; cur={pcs:{},gaps:{},bub:{}};
+  const b=mk('img','base'); if(S.img){b.src=S.img;} else {b.src='done_lg.jpg';b.style.opacity=0;} b.alt=''; put(b,0,0,S.W,S.H); stage.appendChild(b); cur.base=b;
+  if(S.tray){const t=mk('div','tray');put(t,0,S.H,S.W,S.tray);stage.appendChild(t);}
+  for(const k in (S.bub||{})){const[x0,y0,x1,y1]=S.bub[k];const e=mk('div','bub');put(e,x0,y0,x1-x0,y1-y0);stage.appendChild(e);cur.bub[k]=e;}
+  $('#scn').textContent=S.title; fit(); }
+const hard=()=>DIFF==='hard';
+function lineList(){const d=DATA[L].dlg, st=DATA[L].steps, ln=(l,w)=>({t:l[0],clip:l[1],who:w||l[2]}); const s=n=>st.filter(x=>x[2]===n).map(x=>ln([x[0],x[1]],'M'));
+  return {d:d.map(x=>ln(x)), s1:s(1),s2:s(2),s3:s(3),s4:s(4)};}
+let lineNo=0, TOTAL=18;
+function prog(){const p=$('#prog');p.innerHTML='';for(let i=0;i<TOTAL;i++){const e=mk('i');if(i<lineNo)e.className='d';if(i===lineNo)e.className='c';p.appendChild(e);}}
+async function say(it,my){ prog(); await sayLine(it); return my===run; }
+async function next(my){ lineNo++; prog(); await sleep(900); return my===run; }
+async function sceneDone(my){ stars++; $('#stars').textContent='⭐ '+stars+' / 8'; sfx.win(); sparks(SC.W/2,SC.H/2,14); await sleep(1300); return my===run; }
+async function game(){
+  const my=++run; lineNo=0; stars=0; $('#stars').textContent='⭐ 0 / 8'; const X=lineList();
+  /* 1 · comic1 */
+  openScene(SCENES[0]); cur.bub.Z.textContent='Zzz… 😴'; cur.bub.Z.classList.add('show');
+  addPiece('clock',[1255,430,100,133]); addPiece('lamp'); if(hard()){addPiece('stool');addPiece('teddy');}
+  shuffleTray(); if(!await say(X.d[0],my))return; await want(['clock']); if(my!==run)return;
+  cur.pcs.clock.classList.add('wig'); sfx.ring(); cur.bub.Z.textContent='Ring! Ring! ⏰'; fitText(cur.bub.Z);
+  if(!await next(my))return; if(!await sceneDone(my))return;
+  /* 2 · comic2 */
+  openScene(SCENES[1]); addPiece('c2boy',[28,24,774,518]); addPiece('c2mum',[822,24,552,518]); if(hard())addPiece('clock'); shuffleTray();
+  for(const it of [X.d[1],X.d[2]]){ if(!await say(it,my))return; await want([it.who==='B'?'c2boy':'c2mum']); if(my!==run)return; const b=cur.bub[it.who]; if(b){b.textContent=it.t;b.classList.add('show');fitText(b);} if(!await next(my))return; }
+  if(!await sceneDone(my))return;
+  /* 3 · comic3 */
+  openScene(SCENES[2]); addPiece('c3mum',[470,44,460,782]); addPiece('c3boy',[930,44,438,782]); if(hard())addPiece('lamp'); shuffleTray();
+  for(const it of [X.d[3],X.d[4]]){ if(!await say(it,my))return; await want([it.who==='B'?'c3boy':'c3mum']); if(my!==run)return; const b=cur.bub[it.who]; if(b){b.textContent=it.t;b.classList.add('show');fitText(b);} if(!await next(my))return; }
+  if(!await sceneDone(my))return;
+  /* 4 · step1: take off → floor */
+  openScene(SCENES[3]); const F=SC.H;
+  addPiece('pillow1',[110,F+45,206,149],[552,229,206,149]).onBoard=true; addPiece('teddy1',[560,F+40,205,158],[607,316,205,158]).onBoard=true;
+  Object.values(cur.pcs).forEach(e=>e.classList.add('still'));
+  if(!await say(X.s1[0],my))return; await want(['pillow1']); if(!await next(my))return;
+  if(!await say(X.s1[1],my))return; await want(['teddy1']); if(!await next(my))return;
+  if(!await say(X.s1[2],my))return; await tapIt([0,F,SC.W,F+SC.tray],1,()=>Object.values(cur.pcs).forEach(e=>{e.classList.remove('bounce');void e.offsetWidth;e.classList.add('bounce')})); if(!await next(my))return;
+  if(!await sceneDone(my))return;
+  /* 5 · step2: sheet */
+  openScene(SCENES[4]);
+  if(!await say(X.s2[0],my))return; await swipe(295,345,298,430,null,'✋'); if(!await next(my))return;
+  if(!await say(X.s2[1],my))return; await rub([[150,255],[230,215],[310,175],[235,300],[315,262],[395,222],[330,335],[405,300]],75); if(!await next(my))return;
+  if(!await sceneDone(my))return;
+  /* 6 · step3: blanket */
+  openScene(SCENES[5]); addPiece('blanket',[316,191,455,342]); addPiece('lamp'); if(hard()){addPiece('clock');addPiece('stool');} shuffleTray();
+  if(!await say(X.s3[0],my))return; await want(['blanket']); if(my!==run)return;
+  cur.base.src='step3_lg.jpg'; cur.pcs.blanket.classList.add('gone'); Object.values(cur.pcs).forEach(e=>{if(!e.classList.contains('fixed'))e.classList.add('gone')}); if(!await next(my))return;
+  for(const it of X.s3.slice(1)){ if(!await say(it,my))return;
+    if(/^pull/i.test(it.t)) await tapIt([380,200,770,500],3,()=>bounce()); else await swipe(512,385,512,470,null,'✋');
+    if(!await next(my))return; }
+  if(!await sceneDone(my))return;
+  /* 7 · step4: put back */
+  openScene(SCENES[6]); addPiece('pillow',[347,121,225,141]); addPiece('teddy',[555,118,164,133]); addPiece('clock'); if(hard()){addPiece('lamp');addPiece('stool');} shuffleTray();
+  if(!await say(X.s4[0],my))return; await want(['pillow']); if(!await next(my))return;
+  if(!await say(X.s4[1],my))return; await want(['teddy']); if(!await next(my))return;
+  if(!await say(X.s4[2],my))return; await tapIt(/head/i.test(X.s4[2].t)?[215,25,705,180]:[300,280,830,700],1);
+  const dn=mk('img','base');dn.src='done_lg.jpg';dn.alt='';put(dn,0,0,SC.W,SC.H);dn.style.opacity=0;dn.style.transition='opacity .6s';dn.style.zIndex=20;stage.appendChild(dn);requestAnimationFrame(()=>dn.style.opacity=1);
+  Object.values(cur.pcs).forEach(e=>{if(!e.classList.contains('fixed'))e.classList.add('gone')}); if(!await next(my))return;
+  if(!await sceneDone(my))return;
+  /* 8 · done: 4-piece picture */
+  openScene(SCENES[7]); [['q1',[0,0]],['q2',[460,0]],['q3',[0,380]],['q4',[460,380]]].forEach(([n,p])=>addPiece(n,[p[0],p[1],460,380])); shuffleTray();
+  if(!await say(X.d[5],my))return; await want(['q1','q2','q3','q4']); if(my!==run)return; cur.base.style.opacity=1; Object.values(cur.pcs).forEach(e=>e.classList.add('gone')); if(!await next(my))return;
+  if(!await say(X.d[6],my))return; await tapIt([40,170,350,610],1); sfx.win(); sparks(200,300,16); lineNo=TOTAL; prog();
+  stars++; $('#stars').textContent='⭐ '+stars+' / 8';
+  const o=mk('div','over','<div style="font-size:64px">🏆</div><h2>I can make my bed!</h2><div style="font-size:22px;font-weight:800">⭐ '+stars+' / 8</div>');
+  const a=mk('button','btn','🔁 Play again');a.onclick=()=>{o.remove();game()};o.appendChild(a);stage.appendChild(o);
+}
+function shuffleTray(){ const ent=shuffle(Object.entries(cur.pcs)); ent.forEach(([n,e])=>stage.appendChild(e)); const o={}; ent.forEach(([n,e])=>o[n]=e); cur.pcs=o; layoutTray(); fit(); }
+document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lv button').forEach(x=>x.classList.toggle('on',x===b));L=b.dataset.l;game();});
+document.querySelectorAll('#df button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#df button').forEach(x=>x.classList.toggle('on',x===b));DIFF=b.dataset.d;game();});
+$('#rep').onclick=()=>{const sp=$('#say').textContent;const X=lineList();const all=[...X.d,...X.s1,...X.s2,...X.s3,...X.s4];const it=all.find(x=>x.t===sp);if(it)sayLine(it);};
+addEventListener('resize',fit);
+window.__dbg={get cur(){return cur},get scale(){return scale},get SC(){return SC},get line(){return lineNo}};
+openScene({key:'intro',img:'done_lg.jpg',W:920,H:760,tray:0,title:''}); prog();
+const o=mk('div','over','<div style="font-size:54px">🧩🛏️</div><h2>Making the Bed</h2><div style="font-size:20px;color:#6B6F86;font-weight:700">Listen · Find the piece · Put it in!</div>');
+const s=mk('button','btn','▶ Start');s.style.fontSize='24px';s.onclick=()=>{o.remove();game();};o.appendChild(s);stage.appendChild(o);
+}
+</script>
+</body>
+</html>
